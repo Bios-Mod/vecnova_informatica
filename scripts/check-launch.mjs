@@ -37,7 +37,7 @@ if (fs.existsSync(envLocalPath)) {
 const errors = [];
 
 // 1. Validar configuración central en src/config/site.ts
-console.log('🔍 [1/3] Verificando variables de configuración central...');
+console.log('🔍 [1/4] Verificando variables de configuración central...');
 const configPath = path.join(rootDir, 'src', 'config', 'site.ts');
 if (fs.existsSync(configPath)) {
   // Claves obligatorias a comprobar con sus variables de entorno correspondientes
@@ -66,7 +66,7 @@ if (fs.existsSync(configPath)) {
 }
 
 // 2. Validar páginas legales en src/pages/
-console.log('🔍 [2/3] Verificando páginas legales en src/pages/...');
+console.log('🔍 [2/4] Verificando páginas legales en src/pages/...');
 const legalPages = [
   path.join(rootDir, 'src', 'pages', 'aviso-legal.astro'),
   path.join(rootDir, 'src', 'pages', 'privacidad.astro'),

@@ -81,7 +81,7 @@ if [[ "$DRY_RUN" == true ]]; then
   echo "   aws s3 sync dist/_astro/ \"s3://${VECNOVA_BUCKET}/_astro/\" --cache-control \"public, max-age=31536000, immutable\""
   echo ""
   echo "3. Sincronizacion de HTML y resto de ficheros (sin cache):"
-  echo "   aws s3 sync dist/ \"s3://${VECNOVA_BUCKET}/\" --delete --exclude \"_astro/*\" --cache-control \"max-age=0, must-revalidate\""
+  echo "   aws s3 sync dist/ \"s3://${VECNOVA_BUCKET}/\" --delete --exclude \"_astro/*\" --exclude \".DS_Store\" --cache-control \"max-age=0, must-revalidate\""
   echo ""
   echo "4. Invalidacion de cache en CloudFront:"
   echo "   aws cloudfront create-invalidation --distribution-id \"${VECNOVA_DISTRIBUTION_ID}\" --paths \"/*\" --query 'Invalidation.Id' --output text"
@@ -105,6 +105,7 @@ echo "==> 3. Sincronizando ficheros base y HTML con max-age=0, must-revalidate..
 aws s3 sync dist/ "s3://${VECNOVA_BUCKET}/" \
   --delete \
   --exclude "_astro/*" \
+  --exclude ".DS_Store" \
   --cache-control "max-age=0, must-revalidate"
 
 echo "==> 4. Creando invalidacion global de cache en CloudFront (/*)..."

@@ -82,7 +82,6 @@ const { class: className = '', id = 'theme-toggle-btn' } = Astro.props;
     });
   }
 
-  // Ejecutar en carga inicial y tras cada navegación si hubiera view transitions
+  // Ejecutar en carga inicial
   setupThemeToggles();
-  document.addEventListener('astro:page-load', setupThemeToggles);
 </script>

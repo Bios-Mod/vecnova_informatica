@@ -90,8 +90,6 @@ export function isValidSiteUrl(val: string | undefined | null): boolean {
 
 export const hasRealEmail = isRealValue(siteConfig.email);
 export const hasRealPhone = isRealValue(siteConfig.phone);
-export const hasRealLogo = isRealValue(siteConfig.logoPath);
-export const hasRealUrl = isRealValue(siteConfig.url);
 export const hasValidSiteUrl = isValidSiteUrl(siteConfig.url);
 
 /**
