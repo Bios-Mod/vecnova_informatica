@@ -36,6 +36,8 @@
     let animId: number | null = null;
     let w = 0;
     let h = 0;
+    let isVisible = true;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Generar vértices geodésicos en esfera 3D (equilibrio óptimo: 58 vértices)
     const SPHERE_POINTS_COUNT = 58;
@@ -93,51 +95,9 @@
       ctxFront.scale(dpr, dpr);
     };
 
-    window.addEventListener('resize', resize);
-
-    window.addEventListener('mousemove', (e) => {
-      const rect = wrapper.getBoundingClientRect();
-      if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
-        mouse.x = e.clientX - rect.left;
-        mouse.y = e.clientY - rect.top;
-        mouse.active = true;
-
-        const normX = (mouse.x - w / 2) / (w / 2);
-        const normY = (mouse.y - h / 2) / (h / 2);
-        targetTiltY = normX * 0.18;
-        targetTiltX = -normY * 0.14;
-      } else {
-        mouse.active = false;
-        targetTiltX = 0;
-        targetTiltY = 0;
-      }
-    });
-
-    window.addEventListener('mouseleave', () => {
-      mouse.active = false;
-      targetTiltX = 0;
-      targetTiltY = 0;
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        if (animId) cancelAnimationFrame(animId);
-        animId = null;
-      } else if (!animId) {
-        render();
-      }
-    });
-
-    const render = () => {
+    const drawFrame = () => {
       ctxBack.clearRect(0, 0, w, h);
       ctxFront.clearRect(0, 0, w, h);
-
-      // Rotación 3D pausada y serena (sin distraer)
-      rotY += 0.0009;
-      rotX += 0.00045;
-
-      currentTiltX += (targetTiltX - currentTiltX) * 0.04;
-      currentTiltY += (targetTiltY - currentTiltY) * 0.04;
 
       const totalRotY = rotY + currentTiltY;
       const totalRotX = rotX + currentTiltX;
@@ -232,11 +192,99 @@
           ctxBack.fill();
         }
       }
+    };
 
+    const stopAnimation = () => {
+      if (animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
+    };
+
+    const render = () => {
+      if (document.hidden || !isVisible) {
+        animId = null;
+        return;
+      }
+
+      // Rotación 3D pausada y serena (sin distraer)
+      rotY += 0.0009;
+      rotX += 0.00045;
+
+      currentTiltX += (targetTiltX - currentTiltX) * 0.04;
+      currentTiltY += (targetTiltY - currentTiltY) * 0.04;
+
+      drawFrame();
       animId = requestAnimationFrame(render);
     };
 
-    resize();
-    render();
+    const startAnimation = () => {
+      if (!animId && !document.hidden && isVisible && !prefersReducedMotion) {
+        render();
+      }
+    };
+
+    if (prefersReducedMotion) {
+      window.addEventListener('resize', () => {
+        resize();
+        drawFrame();
+      });
+      resize();
+      drawFrame();
+    } else {
+      window.addEventListener('resize', resize);
+
+      window.addEventListener('mousemove', (e) => {
+        const rect = wrapper.getBoundingClientRect();
+        if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          mouse.x = e.clientX - rect.left;
+          mouse.y = e.clientY - rect.top;
+          mouse.active = true;
+
+          const normX = (mouse.x - w / 2) / (w / 2);
+          const normY = (mouse.y - h / 2) / (h / 2);
+          targetTiltY = normX * 0.18;
+          targetTiltX = -normY * 0.14;
+        } else {
+          mouse.active = false;
+          targetTiltX = 0;
+          targetTiltY = 0;
+        }
+      });
+
+      window.addEventListener('mouseleave', () => {
+        mouse.active = false;
+        targetTiltX = 0;
+        targetTiltY = 0;
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopAnimation();
+        } else {
+          startAnimation();
+        }
+      });
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              isVisible = entry.isIntersecting;
+              if (isVisible) {
+                startAnimation();
+              } else {
+                stopAnimation();
+              }
+            }
+          },
+          { threshold: 0 }
+        );
+        observer.observe(wrapper);
+      }
+
+      resize();
+      startAnimation();
+    }
   })();
 </script>

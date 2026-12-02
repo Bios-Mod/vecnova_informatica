@@ -18,6 +18,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import NetworkNodes from '../components/NetworkNodes.astro';
 import TerminalCard from '../components/TerminalCard.astro';
 import TechIcon from '../components/TechIcon.astro';
+import iconsData from '../components/tech-icons-data.json';
 import { siteConfig, withBase, isValidSiteUrl } from '../config/site';
 
 const rawRepoUrl = import.meta.env.PUBLIC_SITE_REPO_URL;
@@ -86,6 +87,20 @@ const TECH_ROW_2 = [
         </p>
       </div>
 
+      <!-- Definición única de símbolos SVG para evitar duplicar trazados en el marquee -->
+      <svg
+        aria-hidden="true"
+        width="0"
+        height="0"
+        style="position: absolute; width: 0; height: 0; overflow: hidden;"
+      >
+        <defs>
+          {Object.entries(iconsData as Record<string, { viewBox: string; inner: string }>).map(([key, icon]) => (
+            <symbol id={`tech-icon-${key}`} viewBox={icon.viewBox} set:html={icon.inner} />
+          ))}
+        </defs>
+      </svg>
+
       <!-- Contenedor Logo Cloud con máscaras de difuminado lateral suave -->
       <div class="marquee-wrapper relative overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] select-none">
 
@@ -93,7 +108,7 @@ const TECH_ROW_2 = [
         <div class="animate-marquee-left flex gap-3.5 mb-3.5">
           {TECH_ROW_1.concat(TECH_ROW_1).map((tech) => (
             <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#eee8d5]/85 dark:bg-[#073642]/85 border border-[#d8d0bb] dark:border-[#0a4756] hover:border-[#268bd2] dark:hover:border-[#268bd2] hover:bg-[#fdf6e3] dark:hover:bg-[#002b36] hover:shadow-[0_4px_16px_rgba(38,139,210,0.18)] dark:hover:shadow-[0_4px_16px_rgba(38,139,210,0.25)] transition-all shrink-0 cursor-default group">
-              <TechIcon name={tech.icon} class="w-6 h-6 text-[#073642] group-hover:text-[#268bd2] dark:text-[#eee8d5] dark:group-hover:text-[#268bd2] transition-colors shrink-0" />
+              <TechIcon name={tech.icon} useSymbol class="w-6 h-6 text-[#073642] group-hover:text-[#268bd2] dark:text-[#eee8d5] dark:group-hover:text-[#268bd2] transition-colors shrink-0" />
               <span class="font-mono text-xs sm:text-sm font-semibold text-[#073642] group-hover:text-[#268bd2] dark:text-[#eee8d5] dark:group-hover:text-[#268bd2] transition-colors whitespace-nowrap">
                 {tech.nombre}
               </span>
@@ -105,7 +120,7 @@ const TECH_ROW_2 = [
         <div class="animate-marquee-right flex gap-3.5">
           {TECH_ROW_2.concat(TECH_ROW_2).map((tech) => (
             <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#eee8d5]/85 dark:bg-[#073642]/85 border border-[#d8d0bb] dark:border-[#0a4756] hover:border-[#268bd2] dark:hover:border-[#268bd2] hover:bg-[#fdf6e3] dark:hover:bg-[#002b36] hover:shadow-[0_4px_16px_rgba(38,139,210,0.18)] dark:hover:shadow-[0_4px_16px_rgba(38,139,210,0.25)] transition-all shrink-0 cursor-default group">
-              <TechIcon name={tech.icon} class="w-6 h-6 text-[#073642] group-hover:text-[#268bd2] dark:text-[#eee8d5] dark:group-hover:text-[#268bd2] transition-colors shrink-0" />
+              <TechIcon name={tech.icon} useSymbol class="w-6 h-6 text-[#073642] group-hover:text-[#268bd2] dark:text-[#eee8d5] dark:group-hover:text-[#268bd2] transition-colors shrink-0" />
               <span class="font-mono text-xs sm:text-sm font-semibold text-[#073642] group-hover:text-[#268bd2] dark:text-[#eee8d5] dark:group-hover:text-[#268bd2] transition-colors whitespace-nowrap">
                 {tech.nombre}
               </span>

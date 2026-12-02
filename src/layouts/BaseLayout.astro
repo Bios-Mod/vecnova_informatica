@@ -7,6 +7,7 @@
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig, withBase, hasValidSiteUrl } from '../config/site';
+import '@fontsource-variable/space-grotesk';
 import '../styles/global.css';
 
 interface Props {
@@ -23,7 +24,8 @@ const {
 
 const currentPath = Astro.url.pathname;
 const cleanSite = hasValidSiteUrl ? siteConfig.url.replace(/\/+$/, '') : '';
-const canonicalUrl = cleanSite ? `${cleanSite}${currentPath}` : '';
+const canonicalUrl = !noindex && cleanSite ? `${cleanSite}${currentPath}` : '';
+const ogImageUrl = cleanSite ? `${cleanSite}${withBase('/brand/og-image.png')}` : '';
 const shouldNoindex = noindex || !siteConfig.isLaunch;
 ---
 
@@ -41,26 +43,27 @@ const shouldNoindex = noindex || !siteConfig.isLaunch;
     <meta property="og:title" content={`${title} — ${siteConfig.name}`} />
     <meta property="og:description" content={description} />
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {ogImageUrl && (
+      <>
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={`${siteConfig.name} — ${title}`} />
+      </>
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content={siteConfig.name} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={`${title} — ${siteConfig.name}`} />
     <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
 
     <!-- Favicon e iconos de marca -->
     <link rel="icon" href={withBase('/brand/favicon.ico')} sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href={withBase('/brand/favicon-32.png')} />
     <link rel="apple-touch-icon" href={withBase('/brand/apple-touch-icon.png')} />
     <title>{title} — {siteConfig.name}</title>
-
-    <!-- Tipografía corporativa principal: Space Grotesk -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
 
     <!-- Inicializador de tema síncrono (Anti-FOUT) y reactividad al sistema operativo -->
     <script is:inline>
